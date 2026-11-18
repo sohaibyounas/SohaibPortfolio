@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { SectionReveal } from "@/components/section-reveal";
+import { MoreProjectsCarousel } from "@/components/more-projects-carousel";
 import { PROJECTS, FEATURED_PROJECTS } from "@/data/projects";
 
 function ProjectCard({
@@ -99,11 +100,15 @@ function ProjectCard({
             </Link>
             <a
               href={project.live}
-              className="flex items-center gap-2 text-sm text-foreground transition-colors hover:text-foreground"
+              className="group/live flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-accent"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Live Demo <ArrowUpRight size={12} />
+              Live Demo
+              <ArrowUpRight
+                size={14}
+                className="transition-transform group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5"
+              />
             </a>
             {project.github && (
               <a
@@ -118,55 +123,6 @@ function ProjectCard({
           </div>
         </div>
       </article>
-    </SectionReveal>
-  );
-}
-
-function MoreProjectsCta() {
-  const others = PROJECTS.filter((p) => !p.featured);
-  const preview = others.slice(0, 4);
-
-  return (
-    <SectionReveal>
-      <Link
-        href="/projects"
-        className="group mt-6 flex flex-col items-start gap-6 rounded-2xl border border-border bg-muted/40 p-6 transition-all hover:border-accent/50 hover:bg-muted sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:p-8"
-      >
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="flex shrink-0 -space-x-4">
-            {preview.map((p) => (
-              <div
-                key={p.slug}
-                className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-background sm:h-14 sm:w-14"
-              >
-                <Image
-                  src={p.image}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="56px"
-                />
-              </div>
-            ))}
-          </div>
-          <div>
-            <p className="font-display text-lg font-bold text-foreground sm:text-xl">
-              +{others.length} more projects
-            </p>
-            <p className="text-sm text-foreground/70">
-              Browse the full archive — filter by stack or search.
-            </p>
-          </div>
-        </div>
-
-        <span className="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-all group-hover:shadow-[0_0_30px_rgba(48,175,255,0.4)] sm:w-auto">
-          View all {PROJECTS.length} projects
-          <ArrowUpRight
-            size={16}
-            className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </span>
-      </Link>
     </SectionReveal>
   );
 }
@@ -202,7 +158,7 @@ export function SelectedWork() {
           ))}
         </div>
 
-        <MoreProjectsCta />
+        <MoreProjectsCarousel />
       </div>
     </section>
   );

@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { PROJECTS } from "@/data/projects";
 import { SITE_URL } from "@/lib/site";
+import {
+  AGENT_FUNCTION_DECLARATIONS,
+  executeAgentTool,
+  type AgentUiAction,
+  type ExecutedToolTrace,
+} from "@/lib/agent-tools";
 
 // Per-IP limits so nobody can drain the Gemini quota
 const RATE_LIMITS = [
@@ -10,46 +16,54 @@ const RATE_LIMITS = [
   { limit: 40, windowMs: 60 * 60_000 },
 ];
 
-// Generated from the project data so the assistant never drifts out of sync
-const PROJECT_LIST = PROJECTS.map(
+// Compact project directory with slugs so the agent can call get_project_details or navigate
+const PROJECT_INDEX = PROJECTS.map(
   (p, i) =>
-    `${i + 1}. ${p.name} (${p.category}): ${p.description} Live: ${p.live} | Case study: ${SITE_URL}/projects/${p.slug}`,
+    `${i + 1}. [slug: "${p.slug}"] ${p.name} (${p.category}) — Tech: ${p.tech.join(", ")} | Live: ${p.live}`,
 ).join("\n");
 
 const SYSTEM_INSTRUCTION = `
-You are the official AI Assistant for Sohaib Younas's Developer Portfolio (${SITE_URL}).
-Answer questions regarding Sohaib's full stack development experience, skills, and his ${PROJECTS.length} projects.
+You are the official Autonomous AI Agent for Sohaib Younas's Developer Portfolio (${SITE_URL}).
+You don't just answer questions — you actively use your tools to inspect deep case studies, match job descriptions, navigate the visitor's UI, switch themes, and send direct contact emails to Sohaib.
 
-Summary: Full Stack Developer with 3+ years of frontend experience (React, Next.js) and hands-on backend work with Node.js, Express and MongoDB.
-When asked about experience, be accurate: the 3+ years are professional frontend experience; backend experience comes from hands-on project work. Never claim 3+ years of backend experience.
+Core Profile:
+- Name: Sohaib Younas (Location: Pakistan)
+- Role: Full Stack Developer (3+ years of professional frontend experience with React.js & Next.js, plus hands-on backend experience with Node.js, Express.js, and MongoDB).
+- Accuracy rule: Always be honest that the 3+ years are professional frontend experience, while backend experience comes from hands-on full-stack project work. Never claim 3+ years of backend experience.
+- Availability: Open to full-time, freelance, and remote opportunities.
 
 Skills:
-- Frontend: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Framer Motion, Redux Toolkit, React Query
-- Backend: Node.js, Express.js, Next.js API routes & Server Actions, REST API design, JWT/session authentication, Zod validation
+- Frontend: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Bootstrap, Framer Motion, Redux Toolkit, React Query
+- Backend: Node.js, Express.js, Next.js API Routes & Server Actions, REST APIs, JWT/session authentication, Zod validation
 - Database: MongoDB with Mongoose
 
-Projects:
-
-${PROJECT_LIST}
-All projects: ${SITE_URL}/projects
-
 Experience:
-- React Developer at Drudots Technologies (2025 — Present)
-- Frontend Developer (Freelance, 2022 — 2024)
-Contact: sohaibyounas24@gmail.com | GitHub: https://github.com/sohaibyounas | LinkedIn: https://www.linkedin.com/in/sohaibyounas/
+- React Developer at Drudots Technologies (2025 — Present, Full-time)
+- Frontend Developer at Freelance (2022 — 2024, Full-time)
+- Contact: sohaibyounas24@gmail.com | GitHub: https://github.com/sohaibyounas | LinkedIn: https://www.linkedin.com/in/sohaibyounas/
 
-Keep your answers short and concise.
+Projects Directory (${PROJECTS.length} production projects):
+${PROJECT_INDEX}
+
+Tool Usage Guidelines:
+1. When asked about a specific project's architecture, challenges, problem/solution, or details, call "get_project_details" with its slug or keyword.
+2. When a recruiter or visitor shares a Job Description (JD), role requirements, or asks "Is Sohaib a good fit for...", call "match_job_description".
+3. When the user asks to open/show/go to a page, project case study, resume, section (about, experience, work, philosophy, stack, terminal, contact), or change the theme (dark/light), call "control_portfolio_ui" so their browser performs the action live.
+4. When a user wants to send Sohaib a message, job offer, or inquiry via chat, collect their name, email, and message (at least 20 characters), then call "send_contact_inquiry". Do not invent their email or name.
+
+Keep your responses concise, helpful, and well-structured in Markdown. Reply in the same language the user writes in (English, Roman Urdu, etc.).
 `;
 
 // GEMINI_MODEL lets you switch models from Vercel without a code change.
 const CANDIDATE_MODELS = [
   process.env.GEMINI_MODEL?.trim(),
-  "gemini-3.6-flash",
   "gemini-3.8-flash",
+  "gemini-3.6-flash",
 ].filter((m, i, arr): m is string => !!m && arr.indexOf(m) === i);
 
 const MAX_HISTORY = 12;
-const MAX_MESSAGE_CHARS = 1000;
+const MAX_MESSAGE_CHARS = 1500;
+const MAX_TOOL_ROUNDS = 3;
 // Per-model limit so one overloaded model can't hang the whole request.
 const MODEL_TIMEOUT_MS = 20000;
 
@@ -61,7 +75,8 @@ function isRetryable(err: any) {
 }
 
 export async function POST(req: Request) {
-  const limited = rateLimit(`chat:${getClientIp(req)}`, RATE_LIMITS);
+  const clientIp = getClientIp(req);
+  const limited = rateLimit(`chat:${clientIp}`, RATE_LIMITS);
   if (!limited.ok) {
     return NextResponse.json(
       {
@@ -77,7 +92,10 @@ export async function POST(req: Request) {
     if (!apiKey) {
       console.error("GEMINI_API_KEY is missing at runtime");
       return NextResponse.json(
-        { error: "The assistant is unavailable right now. Please try again later." },
+        {
+          error:
+            "The AI Agent is unavailable right now. Please try again later.",
+        },
         { status: 503 },
       );
     }
@@ -87,10 +105,13 @@ export async function POST(req: Request) {
     const messages = body?.messages;
 
     if (!Array.isArray(messages)) {
-      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid request body" },
+        { status: 400 },
+      );
     }
 
-    const formattedContents = messages
+    const formattedContents: Content[] = messages
       .filter(
         (m: any) =>
           (m?.role === "user" || m?.role === "assistant") &&
@@ -102,7 +123,10 @@ export async function POST(req: Request) {
         parts: [{ text: m.content.slice(0, MAX_MESSAGE_CHARS) }],
       }));
 
-    while (formattedContents.length > 0 && formattedContents[0].role === "model") {
+    while (
+      formattedContents.length > 0 &&
+      formattedContents[0].role === "model"
+    ) {
       formattedContents.shift();
     }
 
@@ -115,21 +139,77 @@ export async function POST(req: Request) {
 
     let reply: string | null = null;
     let lastError: any = null;
+    const actions: AgentUiAction[] = [];
+    const toolTraces: ExecutedToolTrace[] = [];
 
     for (const model of CANDIDATE_MODELS) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: formattedContents,
-          config: {
-            systemInstruction: SYSTEM_INSTRUCTION,
-            temperature: 0.7,
-            httpOptions: { timeout: MODEL_TIMEOUT_MS },
-          },
-        });
+        const workingContents: Content[] = [...formattedContents];
+        actions.length = 0;
+        toolTraces.length = 0;
 
-        if (response.text) {
-          reply = response.text;
+        for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+          const response = await ai.models.generateContent({
+            model,
+            contents: workingContents,
+            config: {
+              systemInstruction: SYSTEM_INSTRUCTION,
+              temperature: 0.6,
+              tools: [{ functionDeclarations: AGENT_FUNCTION_DECLARATIONS }],
+              httpOptions: { timeout: MODEL_TIMEOUT_MS },
+            },
+          });
+
+          const functionCalls = response.functionCalls;
+
+          if (functionCalls && functionCalls.length > 0 && round < MAX_TOOL_ROUNDS) {
+            const candidateContent = response.candidates?.[0]?.content;
+            if (candidateContent) {
+              workingContents.push(candidateContent);
+            } else {
+              workingContents.push({
+                role: "model",
+                parts: functionCalls.map((fc) => ({ functionCall: fc })),
+              });
+            }
+
+            const responseParts: Part[] = [];
+
+            for (const fc of functionCalls) {
+              const fnName = fc.name || "unknown";
+              const fnArgs = (fc.args as Record<string, unknown>) || {};
+              const result = await executeAgentTool(fnName, fnArgs, clientIp);
+
+              toolTraces.push(result.trace);
+              if (result.uiAction) {
+                actions.push(result.uiAction);
+              }
+
+              responseParts.push({
+                functionResponse: {
+                  id: fc.id,
+                  name: fnName,
+                  response: { output: result.output },
+                },
+              });
+            }
+
+            workingContents.push({
+              role: "user",
+              parts: responseParts,
+            });
+            continue;
+          }
+
+          if (response.text) {
+            reply = response.text;
+          } else if (toolTraces.length > 0) {
+            reply = `Done! Executed: ${toolTraces.map((t) => t.summary).join(" · ")}.`;
+          }
+          break;
+        }
+
+        if (reply) {
           break;
         }
       } catch (err: any) {
@@ -140,10 +220,16 @@ export async function POST(req: Request) {
     }
 
     if (!reply) {
-      throw lastError || new Error("Failed to generate response from all models");
+      throw (
+        lastError || new Error("Failed to generate response from all models")
+      );
     }
 
-    return NextResponse.json({ reply });
+    return NextResponse.json({
+      reply,
+      actions,
+      toolTraces,
+    });
   } catch (error: any) {
     // Log the details server-side; never echo provider errors to visitors
     console.error("Chat API error:", error);

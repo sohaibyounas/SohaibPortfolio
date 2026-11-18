@@ -2,12 +2,38 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Send, X, Loader2 } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { Send, X, Loader2, Sparkles, Wrench } from "lucide-react";
+import { smoothScrollTo } from "@/lib/utils";
+import type { AgentUiAction, ExecutedToolTrace } from "@/lib/agent-tools";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  toolTraces?: ExecutedToolTrace[];
 }
+
+const QUICK_AGENT_PROMPTS = [
+  {
+    label: "Match my Job Description",
+    prompt:
+      "We are hiring a Full Stack React & Next.js Developer with TypeScript, Tailwind CSS, and Node.js API experience. Check how well Sohaib matches this role.",
+  },
+  {
+    label: "Deep-dive a Case Study",
+    prompt:
+      "Inspect the Arkansas Weather Watchers case study and tell me the technical challenges and architecture.",
+  },
+  {
+    label: "Open Resume",
+    prompt: "Navigate to Sohaib's resume page.",
+  },
+  {
+    label: "Toggle Theme",
+    prompt: "Toggle the portfolio theme for me.",
+  },
+];
 
 function renderMarkdown(text: string): React.ReactNode[] {
   const lines = text.split("\n");
@@ -102,67 +128,118 @@ function renderMarkdown(text: string): React.ReactNode[] {
 }
 
 export default function PortfolioChatbot() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { resolvedTheme, setTheme } = useTheme();
+
   const [isOpen, setIsOpen] = React.useState(false);
   const [messages, setMessages] = React.useState<Message[]>([
     {
       role: "assistant",
       content:
-        "Hi! I am Sohaib's AI Assistant. Ask me anything about his projects, experience, or tech stack!",
+        "Hi! I'm Sohaib's **Autonomous Portfolio Agent**. I can inspect deep project case studies, match your Job Description, navigate pages/sections for you, toggle themes, or send an inquiry email directly to Sohaib.",
     },
   ]);
   const [input, setInput] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
+  const runUiActions = React.useCallback(
+    (actions?: AgentUiAction[]) => {
+      if (!Array.isArray(actions) || actions.length === 0) return;
+
+      for (const action of actions) {
+        if (action.type === "navigate") {
+          router.push(action.path);
+        } else if (action.type === "scroll_to_section") {
+          if (pathname === "/") {
+            smoothScrollTo(`#${action.sectionId}`);
+          } else {
+            router.push(`/#${action.sectionId}`);
+          }
+        } else if (action.type === "set_theme") {
+          if (action.theme === "toggle") {
+            setTheme(resolvedTheme === "dark" ? "light" : "dark");
+          } else {
+            setTheme(action.theme);
+          }
+        } else if (action.type === "open_external") {
+          window.open(action.url, "_blank", "noopener,noreferrer");
+        }
+      }
+    },
+    [pathname, resolvedTheme, router, setTheme],
+  );
+
   React.useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  const handleSend = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const text = input.trim();
-    if (!text || loading) return;
+  const sendPrompt = React.useCallback(
+    async (promptText: string) => {
+      const text = promptText.trim();
+      if (!text || loading) return;
 
-    const newMsgs: Message[] = [...messages, { role: "user", content: text }];
-    setMessages(newMsgs);
-    setInput("");
-    setLoading(true);
+      const newMsgs: Message[] = [...messages, { role: "user", content: text }];
+      setMessages(newMsgs);
+      setInput("");
+      setLoading(true);
 
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMsgs }),
-      });
-      const data = await res.json();
-      if (res.status === 429) {
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: newMsgs.map(({ role, content }) => ({ role, content })),
+          }),
+        });
+        const data = await res.json();
+        if (res.status === 429) {
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", content: data.error },
+          ]);
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || "Server error");
+
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: data.error },
+          {
+            role: "assistant",
+            content: data.reply || "No response generated.",
+            toolTraces: Array.isArray(data.toolTraces)
+              ? data.toolTraces
+              : undefined,
+          },
         ]);
-        return;
+
+        if (Array.isArray(data.actions) && data.actions.length > 0) {
+          runUiActions(data.actions);
+        }
+      } catch (err: any) {
+        console.error("Chatbot request failed:", err);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            // Show the real server error while developing; keep it friendly in production.
+            content:
+              process.env.NODE_ENV === "development"
+                ? `Error: ${err?.message || err}`
+                : "Sorry, unable to answer right now. Please try again!",
+          },
+        ]);
+      } finally {
+        setLoading(false);
       }
-      if (!res.ok) throw new Error(data.error || "Server error");
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.reply || "No response generated." },
-      ]);
-    } catch (err: any) {
-      console.error("Chatbot request failed:", err);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          // Show the real server error while developing; keep it friendly in production.
-          content:
-            process.env.NODE_ENV === "development"
-              ? `Error: ${err?.message || err}`
-              : "Sorry, unable to answer right now. Please try again!",
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
+    },
+    [loading, messages, runUiActions],
+  );
+
+  const handleSend = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    await sendPrompt(input);
   };
 
   return (
@@ -180,7 +257,7 @@ export default function PortfolioChatbot() {
             <button
               onClick={() => setIsOpen(true)}
               className="chat-launcher pointer-events-auto"
-              aria-label="Open AI chat"
+              aria-label="Open AI Agent"
             >
               <span
                 aria-hidden
@@ -196,24 +273,29 @@ export default function PortfolioChatbot() {
               />
               <span className="chat-launcher__label">
                 <span>Sohaib.dev</span>
-                <span aria-hidden>Ask AI</span>
+                <span aria-hidden>AI Agent</span>
               </span>
             </button>
           </div>
         )}
         {isOpen && (
-          <div className="flex flex-col overflow-hidden border border-border bg-card text-card-foreground shadow-2xl w-full rounded-t-2xl h-[85svh] sm:w-[380px] sm:rounded-2xl sm:h-[500px]">
+          <div className="flex flex-col overflow-hidden border border-border bg-card text-card-foreground shadow-2xl w-full rounded-t-2xl h-[85svh] sm:w-[400px] sm:rounded-2xl sm:h-[540px]">
             <div className="flex items-center justify-between border-b border-border bg-muted/60 backdrop-blur-md px-4 py-3 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-bold text-foreground tracking-wide">
-                  Sohaib Portfolio AI
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-foreground tracking-wide">
+                    Sohaib Portfolio Agent
+                  </span>
+                  <span className="rounded-full border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[9px] text-accent">
+                    TOOLS ON
+                  </span>
+                </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
                 className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                aria-label="Close chatbot"
+                aria-label="Close AI Agent"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -233,31 +315,70 @@ export default function PortfolioChatbot() {
                       alt=""
                       width={24}
                       height={24}
-                      className="h-6 w-6 shrink-0 rounded-md"
+                      className="h-6 w-6 shrink-0 rounded-md mt-0.5"
                     />
                   )}
-                  <div
-                    className={
-                      "max-w-[82%] rounded-xl px-3 py-2 text-xs leading-relaxed " +
-                      (m.role === "user"
-                        ? "bg-accent text-accent-foreground font-medium"
-                        : "bg-muted text-foreground border border-border")
-                    }
-                  >
-                    {m.role === "assistant" ? (
-                      <div className="space-y-0.5">
-                        {renderMarkdown(m.content)}
-                      </div>
-                    ) : (
-                      <p>{m.content}</p>
-                    )}
+                  <div className="max-w-[84%] space-y-1.5">
+                    {m.role === "assistant" &&
+                      m.toolTraces &&
+                      m.toolTraces.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {m.toolTraces.map((trace, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent"
+                            >
+                              <Wrench className="h-2.5 w-2.5 shrink-0" />
+                              {trace.summary}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    <div
+                      className={
+                        "rounded-xl px-3 py-2 text-xs leading-relaxed " +
+                        (m.role === "user"
+                          ? "bg-accent text-accent-foreground font-medium"
+                          : "bg-muted text-foreground border border-border")
+                      }
+                    >
+                      {m.role === "assistant" ? (
+                        <div className="space-y-0.5">
+                          {renderMarkdown(m.content)}
+                        </div>
+                      ) : (
+                        <p>{m.content}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
+
+              {messages.length === 1 && !loading && (
+                <div className="pt-1 space-y-1.5">
+                  <p className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground px-1">
+                    <Sparkles className="h-3 w-3 text-accent" />
+                    Try an agent action:
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_AGENT_PROMPTS.map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => sendPrompt(item.prompt)}
+                        className="rounded-lg border border-border bg-background/80 px-2.5 py-1.5 text-left text-[11px] text-foreground hover:border-accent/50 hover:text-accent transition-colors cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {loading && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
-                  <span>Thinking...</span>
+                  <span>Agent reasoning &amp; running tools...</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
@@ -270,7 +391,7 @@ export default function PortfolioChatbot() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about my projects..."
+                placeholder="Ask anything, paste a JD, or command the UI..."
                 className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-accent"
               />
               <button

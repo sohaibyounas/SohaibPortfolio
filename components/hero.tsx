@@ -312,19 +312,30 @@ export function Hero() {
 
               <button
                 onClick={() => scrollTo("contact")}
-                className="flex justify-center items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-all hover:border-foreground/30 hover:bg-muted w-full xs:w-auto"
+                className="group flex justify-center items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-all hover:border-accent/60 hover:bg-muted hover:shadow-[0_0_30px_rgba(48,175,255,0.25)] w-full xs:w-auto"
               >
                 Let&apos;s Connect
+                <ArrowUpRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
               </button>
 
               <a
                 href="/resume"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex justify-center items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-all hover:border-foreground/30 hover:bg-muted w-full xs:w-auto"
+                className="group flex justify-center items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-all hover:border-accent/60 hover:bg-muted hover:shadow-[0_0_30px_rgba(48,175,255,0.25)] w-full xs:w-auto"
               >
-                <FileText size={14} />
+                <FileText
+                  size={14}
+                  className="transition-transform group-hover:-translate-y-0.5"
+                />
                 Resume
+                <ArrowUpRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
               </a>
             </motion.div>
 
