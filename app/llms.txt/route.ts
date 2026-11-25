@@ -17,9 +17,9 @@ export async function GET() {
 - **Solution**: ${p.solution}`,
   ).join("\n\n");
 
-  const markdown = `# Sohaib Younas — Full Stack Developer Portfolio
+  const markdown = `# Sohaib Younas — Frontend Developer Portfolio
 
-> Full Stack Developer with 3+ years of professional frontend experience (React.js, Next.js, TypeScript, Tailwind CSS) and hands-on backend experience with Node.js, Express.js, and MongoDB. Based in Pakistan. Available for full-time, freelance, and remote opportunities.
+> Frontend Developer with 3+ years of professional experience building fast, accessible web applications with React.js, Next.js, TypeScript, and Tailwind CSS. Based in Pakistan. Available for full-time, freelance, and remote opportunities.
 
 ## Quick Links
 - Website: ${SITE_URL}
@@ -32,10 +32,10 @@ export async function GET() {
 - LinkedIn: https://www.linkedin.com/in/sohaibyounas/
 
 ## Verified Skills
-- **Frontend**: ${VERIFIED_SKILLS.frontend.join(", ")}
-- **Backend**: ${VERIFIED_SKILLS.backend.join(", ")}
-- **Database**: ${VERIFIED_SKILLS.database.join(", ")}
-- **Tools & Deployment**: ${VERIFIED_SKILLS.tools.join(", ")}
+- **Core**: ${VERIFIED_SKILLS.core.join(", ")}
+- **Styling & Motion**: ${VERIFIED_SKILLS.stylingAndMotion.join(", ")}
+- **State & Data**: ${VERIFIED_SKILLS.stateAndData.join(", ")}
+- **Tools & Workflow**: ${VERIFIED_SKILLS.tools.join(", ")}
 
 ## Professional Experience
 1. **React Developer — Drudots Technologies** (2025 — Present, Full-time)

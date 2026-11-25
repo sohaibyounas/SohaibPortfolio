@@ -76,8 +76,8 @@ export function Footer() {
               SOHAIB<span className="text-accent">.</span>DEV
             </motion.button>
             <p className="max-w-xs text-sm text-foreground">
-              Full Stack Developer building modern web applications with React,
-              Next.js, Node.js and MongoDB.
+              Frontend Developer building modern, responsive web applications
+              with React, Next.js, TypeScript and Tailwind CSS.
             </p>
 
             {/* Social Links with smooth hover animations */}

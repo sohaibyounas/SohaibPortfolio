@@ -339,7 +339,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "Online store operators struggle with fragmented systems for inventory, order fulfillment, and financial performance metrics, leading to operational delays and revenue leakage.",
     solution:
       "Engineered a unified, high-performance dashboard with modular data cards, dynamic sales trend visualizations, streamlined order fulfillment statuses, and responsive navigation across all devices.",
-    role: "Full-Stack Frontend Developer responsible for dashboard architecture, data visualization interfaces, responsive layout systems, and API integration.",
+    role: "Frontend Developer responsible for dashboard architecture, data visualization interfaces, responsive layout systems, and API integration.",
     challenges: [
       "Designing real-time data visualizations and sales trend metrics that maintain high rendering performance",
       "Structuring complex state management for order filtering, inventory categorization, and notifications",
@@ -397,7 +397,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "Many online converters require uploading sensitive documents to third-party servers, posing serious privacy and security risks.",
     solution:
       "Built a client-side conversion engine using Web Workers and in-browser OCR parsing, guaranteeing 100% data privacy with zero server uploads.",
-    role: "Full-stack Frontend Developer.",
+    role: "Frontend Developer.",
     challenges: [
       "Handling heavy file parsing in the browser without freezing the UI thread",
       "Supporting drag-and-drop batch conversions with progress tracking and ZIP packaging",
@@ -414,22 +414,22 @@ export const PROJECTS: ProjectCaseStudy[] = [
     name: "CodeLearn",
     category: "Web Application",
     description:
-      "Interactive full-stack engineering platform featuring an in-browser Monaco IDE sandbox, animated API and JWT request visualizers, progressive roadmaps, and AI-powered tutoring.",
+      "Interactive developer learning platform featuring an in-browser Monaco IDE sandbox, animated API and JWT request visualizers, progressive roadmaps, and AI-powered tutoring.",
     tech: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "Monaco Editor", "AI SDK"],
     image: "/codelearn.png",
     live: "https://codelearn-tech.netlify.app/",
     github: "https://github.com/sohaibyounas/ULearn",
     color: "#6366f1",
     overview:
-      "CodeLearn is a comprehensive full-stack learning platform engineered to help frontend developers transition seamlessly to backend engineering and systems architecture. It features an in-browser Monaco IDE with simulated Node.js stdout execution, interactive animated visualizers for REST APIs and JWT security, progressive skill trees, and an integrated AI tutor.",
+      "CodeLearn is an interactive coding and architecture learning platform engineered to help web developers master asynchronous flows and system concepts visually. It features an in-browser Monaco IDE with simulated stdout execution, animated visualizers for REST APIs and JWT workflows, progressive skill trees, and an integrated AI tutor.",
     problem:
-      "Backend concepts like the Node.js event loop, streams, and cryptographic JWT verification are notoriously abstract and difficult to grasp through static documentation, while complex local setups deter learners.",
+      "Asynchronous runtime concepts like event loops, streams, and cryptographic JWT verification are notoriously abstract and difficult to grasp through static documentation, while complex local setups deter learners.",
     solution:
-      "Engineered a zero-setup browser environment combining live code execution in Monaco Editor, interactive step-through visualizers for REST APIs and middleware, guided roadmaps, and context-aware AI tutoring.",
-    role: "Lead Full-Stack Developer & UI Architect.",
+      "Engineered a zero-setup browser environment combining live code execution in Monaco Editor, interactive step-through visualizers for REST APIs and request flows, guided roadmaps, and context-aware AI tutoring.",
+    role: "Lead Frontend Developer & UI Architect.",
     challenges: [
       "Integrating Monaco Editor in Next.js with client-side simulation of runtime outputs",
-      "Designing interactive visualizers for asynchronous Node.js streams and event loop phases",
+      "Designing interactive visualizers for asynchronous streams and event loop phases",
       "Managing multi-modal learning state and user progress with lightweight persistence",
     ],
     learnings: [
@@ -484,7 +484,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "Most existing online QR generators hide basic features behind aggressive subscriptions, inject unwanted tracking redirects, or only produce low-resolution, blurry raster images unfit for print production.",
     solution:
       "Developed a client-side vector generator supporting 11+ data types (URLs, vCards, Wi-Fi, WhatsApp, crypto), custom gradient and dot-pattern styling, real-time live preview, and high-fidelity 300 DPI SVG and PDF downloads.",
-    role: "Full-Stack Frontend Developer responsible for UI/UX design, canvas/SVG rendering logic, format parsing, and client-side export generation.",
+    role: "Frontend Developer responsible for UI/UX design, canvas/SVG rendering logic, format parsing, and client-side export generation.",
     challenges: [
       "Generating accurate SVG and high-DPI canvas renders while ensuring barcode scannability across diverse QR reader apps",
       "Handling real-time state synchronization between deep customization options (gradients, eye styles, logo overlays) and the live preview",

@@ -10,11 +10,11 @@ export async function GET() {
     schemaVersion: "1.0",
     candidate: {
       name: "Sohaib Younas",
-      role: "Full Stack Developer",
+      role: "Frontend Developer",
       location: "Pakistan",
       availability: "Open to full-time, freelance, and remote opportunities",
       experienceSummary:
-        "3+ years of professional frontend experience (React.js, Next.js) and hands-on backend work with Node.js, Express.js, and MongoDB.",
+        "3+ years of professional frontend experience building responsive, production-grade web applications with React.js, Next.js, TypeScript, and Tailwind CSS.",
       contact: {
         email: "sohaibyounas24@gmail.com",
         github: "https://github.com/sohaibyounas",

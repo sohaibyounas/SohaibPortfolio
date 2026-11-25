@@ -18,7 +18,7 @@ const QUICK_AGENT_PROMPTS = [
   {
     label: "Match my Job Description",
     prompt:
-      "We are hiring a Full Stack React & Next.js Developer with TypeScript, Tailwind CSS, and Node.js API experience. Check how well Sohaib matches this role.",
+      "We are hiring a Frontend React & Next.js Developer with TypeScript, Tailwind CSS, and REST API integration experience. Check how well Sohaib matches this role.",
   },
   {
     label: "Deep-dive a Case Study",

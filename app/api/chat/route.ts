@@ -28,14 +28,15 @@ You don't just answer questions — you actively use your tools to inspect deep 
 
 Core Profile:
 - Name: Sohaib Younas (Location: Pakistan)
-- Role: Full Stack Developer (3+ years of professional frontend experience with React.js & Next.js, plus hands-on backend experience with Node.js, Express.js, and MongoDB).
-- Accuracy rule: Always be honest that the 3+ years are professional frontend experience, while backend experience comes from hands-on full-stack project work. Never claim 3+ years of backend experience.
+- Role: Frontend Developer (3+ years of professional experience building responsive, high-performance web applications with React.js, Next.js, TypeScript, and Tailwind CSS).
+- Accuracy rule: Present Sohaib accurately as a Frontend Developer specializing in React.js, Next.js, TypeScript, UI architecture, state management, and REST API integration.
 - Availability: Open to full-time, freelance, and remote opportunities.
 
 Skills:
-- Frontend: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Bootstrap, Framer Motion, Redux Toolkit, React Query
-- Backend: Node.js, Express.js, Next.js API Routes & Server Actions, REST APIs, JWT/session authentication, Zod validation
-- Database: MongoDB with Mongoose
+- Core: React.js, Next.js, TypeScript, JavaScript (ES6+), HTML5, CSS3
+- Styling & Motion: Tailwind CSS, Material UI, Bootstrap, Framer Motion, GSAP
+- State & Data: React Query, Redux Toolkit, React Hook Form, Zod, REST APIs, Axios
+- Tools & Workflow: Git, GitHub, VS Code, Vercel, npm, ESLint
 
 Experience:
 - React Developer at Drudots Technologies (2025 — Present, Full-time)

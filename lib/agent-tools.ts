@@ -40,29 +40,29 @@ export interface ExecutedToolTrace {
 }
 
 export const VERIFIED_SKILLS = {
-  frontend: [
+  core: [
     "React.js",
     "Next.js",
     "TypeScript",
-    "JavaScript",
-    "Tailwind CSS",
-    "Bootstrap",
-    "Framer Motion",
-    "Redux Toolkit",
-    "React Query",
+    "JavaScript (ES6+)",
     "HTML5",
     "CSS3",
   ],
-  backend: [
-    "Node.js",
-    "Express.js",
-    "Next.js API Routes",
-    "Server Actions",
-    "REST APIs",
-    "JWT & Session Authentication",
-    "Zod Validation",
+  stylingAndMotion: [
+    "Tailwind CSS",
+    "Material UI",
+    "Bootstrap",
+    "Framer Motion",
+    "GSAP",
   ],
-  database: ["MongoDB", "Mongoose"],
+  stateAndData: [
+    "React Query",
+    "Redux Toolkit",
+    "React Hook Form",
+    "Zod",
+    "REST APIs",
+    "Axios",
+  ],
   tools: ["Git", "GitHub", "VS Code", "Vercel", "npm", "ESLint"],
 };
 
@@ -82,7 +82,7 @@ export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
         query: {
           type: Type.STRING,
           description:
-            "Search keyword matching project name, category, description, or technology (e.g. 'weather', 'e-commerce', 'AI', 'MongoDB', 'dashboard').",
+            "Search keyword matching project name, category, description, or technology (e.g. 'weather', 'e-commerce', 'TypeScript', 'Framer Motion', 'dashboard').",
         },
       },
     },
@@ -260,9 +260,9 @@ export async function executeAgentTool(
     const jdLower = jd.toLowerCase();
 
     const allSkills = [
-      ...VERIFIED_SKILLS.frontend,
-      ...VERIFIED_SKILLS.backend,
-      ...VERIFIED_SKILLS.database,
+      ...VERIFIED_SKILLS.core,
+      ...VERIFIED_SKILLS.stylingAndMotion,
+      ...VERIFIED_SKILLS.stateAndData,
       ...VERIFIED_SKILLS.tools,
     ];
 
@@ -270,17 +270,17 @@ export async function executeAgentTool(
       "React.js": ["react", "reactjs", "react.js", "jsx", "hooks"],
       "Next.js": ["next", "nextjs", "next.js", "app router", "ssr", "isr"],
       TypeScript: ["typescript", "ts", "type-safe"],
-      JavaScript: ["javascript", "js", "es6", "ecmascript"],
-      "Tailwind CSS": ["tailwind", "tailwindcss", "css"],
-      "Framer Motion": ["framer", "animation", "motion", "gsap"],
+      "JavaScript (ES6+)": ["javascript", "js", "es6", "ecmascript"],
+      "HTML5 & CSS3": ["html", "html5", "css", "css3", "semantic", "responsive"],
+      "Tailwind CSS": ["tailwind", "tailwindcss"],
+      "Material UI": ["material ui", "mui"],
+      "Framer Motion": ["framer", "animation", "motion"],
+      GSAP: ["gsap", "timeline"],
       "Redux Toolkit": ["redux", "state management", "rtk"],
-      "React Query": ["react query", "tanstack", "data fetching"],
-      "Node.js": ["node", "nodejs", "node.js", "backend"],
-      "Express.js": ["express", "expressjs", "rest api", "api"],
-      MongoDB: ["mongodb", "mongo", "nosql", "mongoose", "database"],
-      "REST APIs": ["rest", "restful", "api", "json", "http"],
-      "JWT & Session Authentication": ["auth", "jwt", "oauth", "session", "security"],
-      "Zod Validation": ["zod", "validation", "schema"],
+      "React Query": ["react query", "tanstack", "data fetching", "caching"],
+      "React Hook Form": ["react hook form", "rhf", "forms"],
+      Zod: ["zod", "validation", "schema"],
+      "REST APIs": ["rest", "restful", "api", "json", "http", "axios"],
       "Git & GitHub": ["git", "github", "version control", "ci/cd"],
     };
 
@@ -312,9 +312,9 @@ export async function executeAgentTool(
     return {
       output: {
         candidate: "Sohaib Younas",
-        role: "Full Stack Developer (Frontend Specialist — React & Next.js)",
+        role: "Frontend Developer (React.js & Next.js Specialist)",
         experienceSummary:
-          "3+ years of professional frontend development experience (React.js, Next.js, TypeScript, Tailwind CSS) plus hands-on full-stack backend experience with Node.js, Express.js, Next.js API routes, and MongoDB.",
+          "3+ years of professional frontend development experience building responsive, high-performance web applications with React.js, Next.js, TypeScript, Tailwind CSS, state management (Redux Toolkit, React Query), and REST API integration.",
         availability: "Available for full-time, freelance, and remote roles",
         matchedSkills:
           matchedSkills.length > 0 ? matchedSkills : allSkills.slice(0, 8),

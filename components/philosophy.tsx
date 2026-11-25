@@ -9,7 +9,7 @@ const PRINCIPLES = [
     number: "01",
     title: "Performance",
     description:
-      "Fast interfaces and lean APIs — optimized rendering, code splitting and efficient queries. Speed is a feature.",
+      "Fast interfaces and lean bundles — optimized rendering, code splitting and smooth frame rates. Speed is a feature.",
   },
   {
     number: "02",
@@ -21,7 +21,7 @@ const PRINCIPLES = [
     number: "03",
     title: "Scalability",
     description:
-      "Components, APIs and data models should stay maintainable as products grow. Architecture decisions today determine velocity tomorrow.",
+      "Component architectures and state flows should stay maintainable as products grow. Clean abstractions today determine velocity tomorrow.",
   },
   {
     number: "04",

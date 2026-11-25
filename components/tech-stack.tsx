@@ -6,47 +6,44 @@ import { SectionReveal } from "@/components/section-reveal";
 
 const CATEGORIES = [
   {
-    title: "Frontend",
+    title: "Core",
     items: [
       { name: "React.js", desc: "Primary library for building UI" },
-      { name: "Next.js", desc: "Full-stack React framework" },
-      { name: "TypeScript", desc: "Type-safe application development" },
-      { name: "JavaScript", desc: "3+ years production experience" },
+      { name: "Next.js", desc: "Production React framework" },
+      { name: "TypeScript", desc: "Type-safe frontend development" },
+      { name: "JavaScript (ES6+)", desc: "3+ years production experience" },
+      { name: "HTML5 & CSS3", desc: "Semantic markup & modern layouts" },
+    ],
+  },
+  {
+    title: "Styling & Motion",
+    items: [
       { name: "Tailwind CSS", desc: "Utility-first styling system" },
-      { name: "Bootstrap", desc: "Component-based CSS framework" },
-      { name: "Framer Motion", desc: "Animations & interactions" },
+      { name: "Material UI", desc: "Component UI library" },
+      { name: "Bootstrap", desc: "Responsive CSS framework" },
+      { name: "Framer Motion", desc: "Animations & micro-interactions" },
+      { name: "GSAP", desc: "High-performance timeline animations" },
     ],
   },
   {
-    title: "Backend",
+    title: "State & Data",
     items: [
-      { name: "Node.js", desc: "Server-side JavaScript runtime" },
-      { name: "Express.js", desc: "REST API development" },
-      { name: "Next.js API Routes", desc: "Route handlers & middleware" },
-      { name: "Server Actions", desc: "Server-side mutations in Next.js" },
-      { name: "Authentication", desc: "JWT & session-based auth" },
-      { name: "Zod", desc: "Request & schema validation" },
-    ],
-  },
-  {
-    title: "Database / Data",
-    items: [
-      { name: "MongoDB", desc: "NoSQL document database" },
-      { name: "Mongoose", desc: "Schemas, models & queries" },
-      { name: "REST APIs", desc: "Design, build & integrate" },
-      { name: "React Query", desc: "Server state management" },
+      { name: "React Query", desc: "Server state & caching" },
       { name: "Redux Toolkit", desc: "Client state management" },
-      { name: "Axios", desc: "HTTP client" },
+      { name: "React Hook Form", desc: "Performant form handling" },
+      { name: "Zod", desc: "Schema & form validation" },
+      { name: "REST APIs", desc: "API integration & consumption" },
+      { name: "Axios", desc: "HTTP client & interceptors" },
     ],
   },
   {
-    title: "Development",
+    title: "Tools & Workflow",
     items: [
       { name: "Git & GitHub", desc: "Version control & collaboration" },
       { name: "VS Code", desc: "Primary IDE" },
       { name: "npm", desc: "Package management" },
-      { name: "Vercel", desc: "Deployment & hosting" },
-      { name: "ESLint", desc: "Code quality" },
+      { name: "Vercel", desc: "Frontend deployment & hosting" },
+      { name: "ESLint", desc: "Code quality & linting" },
     ],
   },
 ];

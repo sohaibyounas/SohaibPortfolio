@@ -4,11 +4,11 @@ import * as React from "react";
 import { SectionReveal } from "@/components/section-reveal";
 
 const STATS = [
-  { value: "3+", label: "Years Frontend" },
-  { value: "React / Next.js", label: "Frontend" },
-  { value: "Node / Express", label: "Backend" },
-  { value: "MongoDB", label: "Database" },
-  { value: "REST", label: "API Design" },
+  { value: "3+", label: "Years Experience" },
+  { value: "React / Next.js", label: "Core Frameworks" },
+  { value: "TypeScript", label: "Type Safety" },
+  { value: "Tailwind CSS", label: "Styling System" },
+  { value: "REST APIs", label: "Integration" },
   { value: "Production", label: "Applications" },
 ];
 
@@ -43,17 +43,16 @@ export function About() {
           <div className="lg:col-span-7">
             <SectionReveal delay={0.15}>
               <p className="mb-4 sm:mb-6 text-sm leading-relaxed text-foreground sm:text-base md:text-lg">
-                I&apos;m a full stack developer with 3+ years of frontend
-                experience (React, Next.js) and hands-on backend work with
-                Node.js, Express and MongoDB — focused on turning complex
-                product requirements into fast, accessible and reliable web
-                applications.
+                I&apos;m a frontend developer with 3+ years of experience
+                specializing in React, Next.js, TypeScript and Tailwind CSS —
+                focused on turning complex product requirements into fast,
+                accessible and reliable web applications.
               </p>
               <p className="text-sm leading-relaxed text-foreground sm:text-base md:text-lg">
-                On the frontend I build responsive interfaces with React and
-                Next.js; on the backend I design REST APIs with Node.js and
-                Express, model data in MongoDB and wire it together with
-                Next.js API routes and Server Actions. My approach is to treat
+                I craft responsive, component-driven interfaces with React and
+                Next.js, manage client and server state cleanly with Redux
+                Toolkit and React Query, integrate REST APIs seamlessly and
+                polish interactions with Framer Motion. My approach is to treat
                 every feature as a product decision—not just a coding task.
               </p>
             </SectionReveal>

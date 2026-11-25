@@ -1,6 +1,6 @@
 # Sohaib Younas — Portfolio
 
-Full stack developer portfolio built with **Next.js 16 (App Router)**, **React 19**,
+Frontend developer portfolio built with **Next.js 16 (App Router)**, **React 19**,
 **TypeScript**, **Tailwind CSS v4** and **Framer Motion**, with server-side API routes
 for an AI assistant and a contact form.
 
