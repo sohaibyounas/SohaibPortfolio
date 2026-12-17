@@ -4,53 +4,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { SectionReveal } from "@/components/section-reveal";
-
-const EXPERIENCES = [
-  {
-    id: "drudots",
-    role: "React Developer",
-    company: "Drudots Technologies",
-    duration: "2025 — Present",
-    type: "Full-time",
-    description:
-      "Building and maintaining production-ready React applications, collaborating with design and backend teams to deliver scalable frontend solutions.",
-    responsibilities: [
-      "Developed responsive user interfaces using React.js and Tailwind CSS",
-      "Integrated REST APIs and handled complex state management",
-      "Built reusable component libraries following design system principles",
-      "Optimized application performance and load times",
-      "Collaborated in agile sprints with cross-functional teams",
-    ],
-    tech: [
-      "React.js",
-      "Next.js",
-      "JavaScript",
-      "TypeScript",
-      "Tailwind CSS",
-      "REST APIs",
-      "Git",
-      "Redux Toolkit",
-    ],
-    current: true,
-  },
-  {
-    id: "freelance",
-    role: "Frontend Developer",
-    company: "Freelance",
-    duration: "2022 — 2024",
-    type: "Full-time",
-    description:
-      "Delivered bespoke web applications and landing pages for clients across various industries, focusing on performance and user experience.",
-    responsibilities: [
-      "Designed and developed custom web interfaces from Figma designs",
-      "Built responsive layouts with HTML, CSS and JavaScript",
-      "Delivered client projects on schedule with iterative feedback",
-      "Managed client communications and technical requirements",
-    ],
-    tech: ["React.js", "JavaScript", "HTML", "CSS", "Responsive Design"],
-    current: false,
-  },
-];
+import { EXPERIENCES } from "@/data/experience";
 
 export function Experience() {
   const [activeId, setActiveId] = React.useState<string | null>("drudots");
@@ -118,12 +72,15 @@ export function Experience() {
                             {exp.type}
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-3">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                           <span className="text-sm font-medium text-foreground">
                             {exp.company}
                           </span>
                           <span className="font-mono text-xs text-foreground">
                             {exp.duration}
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {exp.location}
                           </span>
                         </div>
                       </div>

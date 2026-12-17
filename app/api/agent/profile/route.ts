@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { PROJECTS } from "@/data/projects";
+import { EXPERIENCES } from "@/data/experience";
 import { SITE_URL } from "@/lib/site";
 import { VERIFIED_SKILLS } from "@/lib/agent-tools";
 
@@ -24,22 +25,14 @@ export async function GET() {
       },
     },
     skills: VERIFIED_SKILLS,
-    experience: [
-      {
-        role: "React Developer",
-        company: "Drudots Technologies",
-        duration: "2025 — Present",
-        type: "Full-time",
-        current: true,
-      },
-      {
-        role: "Frontend Developer",
-        company: "Freelance",
-        duration: "2022 — 2024",
-        type: "Full-time",
-        current: false,
-      },
-    ],
+    experience: EXPERIENCES.map((exp) => ({
+      role: exp.role,
+      company: exp.company,
+      duration: exp.duration,
+      type: exp.type,
+      location: exp.location,
+      current: exp.current,
+    })),
     agentEndpoints: {
       chat: `${SITE_URL}/api/chat`,
       llmsTxt: `${SITE_URL}/llms.txt`,

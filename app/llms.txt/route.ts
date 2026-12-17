@@ -1,10 +1,17 @@
 import { PROJECTS } from "@/data/projects";
+import { EXPERIENCES } from "@/data/experience";
 import { SITE_URL } from "@/lib/site";
 import { VERIFIED_SKILLS } from "@/lib/agent-tools";
 
 export const dynamic = "force-static";
 
 export async function GET() {
+  const experienceEntries = EXPERIENCES.map(
+    (exp, idx) =>
+      `${idx + 1}. **${exp.role} — ${exp.company}** (${exp.duration}, ${exp.type}, ${exp.location})
+   - ${exp.description}`,
+  ).join("\n");
+
   const projectEntries = PROJECTS.map(
     (p, idx) =>
       `### ${idx + 1}. ${p.name} (${p.category})
@@ -38,10 +45,7 @@ export async function GET() {
 - **Tools & Workflow**: ${VERIFIED_SKILLS.tools.join(", ")}
 
 ## Professional Experience
-1. **React Developer — Drudots Technologies** (2025 — Present, Full-time)
-   - Building and maintaining production-ready React applications, collaborating with design and backend teams to deliver scalable frontend solutions.
-2. **Frontend Developer — Freelance** (2022 — 2024, Full-time)
-   - Delivered bespoke web applications and landing pages for clients across various industries, focusing on performance and user experience.
+${experienceEntries}
 
 ## Production Projects (${PROJECTS.length})
 

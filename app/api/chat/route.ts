@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { PROJECTS } from "@/data/projects";
+import { EXPERIENCES } from "@/data/experience";
 import { SITE_URL } from "@/lib/site";
 import {
   AGENT_FUNCTION_DECLARATIONS,
@@ -22,6 +23,10 @@ const PROJECT_INDEX = PROJECTS.map(
     `${i + 1}. [slug: "${p.slug}"] ${p.name} (${p.category}) — Tech: ${p.tech.join(", ")} | Live: ${p.live}`,
 ).join("\n");
 
+const EXPERIENCE_INDEX = EXPERIENCES.map(
+  (exp) => `- ${exp.role} at ${exp.company} (${exp.duration}, ${exp.type}, ${exp.location})`,
+).join("\n");
+
 const SYSTEM_INSTRUCTION = `
 You are the official Autonomous AI Agent for Sohaib Younas's Developer Portfolio (${SITE_URL}).
 You don't just answer questions — you actively use your tools to inspect deep case studies, match job descriptions, navigate the visitor's UI, switch themes, and send direct contact emails to Sohaib.
@@ -39,8 +44,7 @@ Skills:
 - Tools & Workflow: Git, GitHub, VS Code, Vercel, npm, ESLint
 
 Experience:
-- React Developer at Drudots Technologies (2025 — Present, Full-time)
-- Frontend Developer at Freelance (2022 — 2024, Full-time)
+${EXPERIENCE_INDEX}
 - Contact: sohaibyounas24@gmail.com | GitHub: https://github.com/sohaibyounas | LinkedIn: https://www.linkedin.com/in/sohaibyounas/
 
 Projects Directory (${PROJECTS.length} production projects):
